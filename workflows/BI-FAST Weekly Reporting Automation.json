@@ -1,0 +1,645 @@
+{
+  "name": "BI-FAST Weekly Reporting Automation",
+  "nodes": [
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "b8f91e49-7b3a-4784-aee9-2d322a3dd22d",
+              "leftValue": "={{ $json.subject }}",
+              "rightValue": "LAPORAN MINGGUAN PEMANTAUAN AVAILABILITY BI-FAST",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            },
+            {
+              "id": "305705e5-63ef-45ef-9984-f96b9480e115",
+              "leftValue": "={{ $json.subject }}",
+              "rightValue": "SUCCESS RATE SISTEM BI-FAST",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        224,
+        0
+      ],
+      "id": "3f3c42e7-3e8e-459a-b2f9-fe231b4a3eab",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "=/files/incoming/{{ $binary.attachment_0.fileName }}",
+        "dataPropertyName": "attachment_0",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        448,
+        -96
+      ],
+      "id": "8ffbd50a-e7e5-4614-87f3-ca36c6ea988e",
+      "name": "Read/Write Files from Disk"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "simple": false,
+        "filters": {
+          "q": "=subject:BI-FAST",
+          "readStatus": "unread"
+        },
+        "options": {
+          "downloadAttachments": true
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        -32,
+        0
+      ],
+      "id": "b8b56b59-5918-4ebb-b47c-3d074f44df12",
+      "name": "Get many messages",
+      "webhookId": "1fc8d0c9-4a6c-4e9b-947b-4080c9546517",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "KZs2ShnPRYO2nZnV",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "markAsRead",
+        "messageId": "={{ $('Get many messages').item.json.id }}"
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        640,
+        -16
+      ],
+      "id": "c8993931-15ae-475d-907f-34e6a24f7a87",
+      "name": "Mark a message as read",
+      "webhookId": "e75fe176-31af-4adf-90ad-d0a90983d6cb",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "KZs2ShnPRYO2nZnV",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "=POST",
+        "path": "kirimlaporan",
+        "options": {
+          "binaryPropertyName": "=data"
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -256,
+        208
+      ],
+      "id": "6359ce95-a70f-4318-9787-35112ef1b583",
+      "name": "Webhook1",
+      "webhookId": "78ab4aa6-1d3b-472f-a3ec-105b3e35c8b7"
+    },
+    {
+      "parameters": {
+        "sendTo": "harkitania.yudha@bankbsn.co.id",
+        "subject": "=Data Availability BI-FAST Periode {{ $('Webhook1').item.json.body.teks_periode }}",
+        "message": "={{\n'Dear Tania,<br><br>' + \n'Berikut saya lampirkan dokumen pelaporan ketersediaan Sistem BI-FAST periode ' + $('Webhook1').item.json.body.teks_periode + '.<br><br>' + \n'Thank You.<br><br>' + \n'Best Regards,<br>' + \n'<b>Audi Husen Mustofa</b><br>' + \n'IT Strategic Planning Intern Division'\n}}",
+        "options": {
+          "appendAttribution": false,
+          "attachmentsUi": {
+            "attachmentsBinary": [
+              {}
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1360,
+        192
+      ],
+      "id": "44bf0079-c2d1-482a-b5dd-42184128a339",
+      "name": "Send a message",
+      "webhookId": "da5062b2-ea84-40ab-b79d-f673e407c28e",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "KZs2ShnPRYO2nZnV",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "simple": false,
+        "filters": {
+          "q": "subject:\"SUCCESS RATE SISTEM BI-FAST SEBAGAI BANK PENGIRIM\" OR subject:\"LAPORAN MINGGUAN PEMANTAUAN AVAILABILITY BI-FAST\""
+        },
+        "options": {
+          "downloadAttachments": true
+        }
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -256,
+        0
+      ],
+      "id": "014dc096-965d-459c-877b-30d6d17cc0a3",
+      "name": "Gmail Trigger",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "KZs2ShnPRYO2nZnV",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resume": "form",
+        "formTitle": "Review Laporan BI-FAST",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Keputusan",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Approve"
+                  },
+                  {
+                    "option": "Reject"
+                  }
+                ]
+              },
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        496,
+        208
+      ],
+      "id": "9027dcd2-cdb8-495d-a046-2526a03ea2eb",
+      "name": "Wait",
+      "webhookId": "b7dc6187-5508-4aa9-869e-c246fba16573"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "1eea7dcb-6a6e-44b5-9e56-2952616a3430",
+              "leftValue": "={{ $json.Keputusan }}",
+              "rightValue": "=Approve",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        672,
+        208
+      ],
+      "id": "703a5fb0-ebcd-40cd-858d-576ec69bc04a",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "=/files/pending_review/{{ $binary.data0.fileName }}",
+        "dataPropertyName": "data0",
+        "options": {
+          "append": false
+        }
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        -32,
+        208
+      ],
+      "id": "29115077-c722-490e-a1f3-b18ebb4cb96b",
+      "name": "Read/Write Files from Disk1"
+    },
+    {
+      "parameters": {
+        "sendTo": "audihusen64@gmail.com",
+        "subject": "Verifikasi Dokumen Laporan Ketersediaan BI-FAST",
+        "message": "=Dear myself, <br>\n<br>\n<br>\n\nApakah hasil penggabungan dokumen ini sudah bisa dikirimkan?<br>\nLink:  {{ $execution.resumeUrl }} <br>\n<br>\n<br>\nThank You.<br>\n<br>\n<br>\nBest Regards,<br>\n<b>Audi Husen Mustofa<b><br>\n",
+        "options": {
+          "attachmentsUi": {
+            "attachmentsBinary": [
+              {
+                "property": "data0"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        304,
+        208
+      ],
+      "id": "d9847817-dabc-4cba-9678-e14d7690e9e9",
+      "name": "Send a message1",
+      "webhookId": "907ee924-4ed8-49e5-90c0-f9e1815e6762",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "KZs2ShnPRYO2nZnV",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fileSelector": "={{ $('Edit Fields').item.json.file_path }}",
+        "options": {
+          "fileExtension": "xlsx",
+          "fileName": "data",
+          "mimeType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        }
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        912,
+        192
+      ],
+      "id": "c893d510-28ac-4f6d-847c-ca35fb63c96a",
+      "name": "Read/Write Files from Disk2"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "4bea6aa2-fbce-42bc-b522-fb3edb5132cb",
+              "name": "file_path",
+              "value": "=/files/pending_review/{{ $binary.data0.fileName }}",
+              "type": "string"
+            },
+            {
+              "id": "034af438-f42b-47d3-9d1e-e3d292cc3228",
+              "name": "nama_file",
+              "value": "={{ $binary.data0.fileName }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        128,
+        208
+      ],
+      "id": "69040ad2-06fb-4557-a3dc-26c2c53a0226",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "jsCode": "$input.item.binary.data.fileName = $('Edit Fields').item.json.nama_file;\nreturn $input.item;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1136,
+        192
+      ],
+      "id": "6695bb8f-4314-4625-9684-ca3e98fb5978",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:5055/proses",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        864,
+        -16
+      ],
+      "id": "03cf2ccb-bcfa-4711-a1e0-446fcb678d7d",
+      "name": "HTTP Request",
+      "executeOnce": true,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "sendTo": "audihusen64@gmail.com",
+        "subject": "Service Python BI-FAST gagal dipanggil",
+        "message": "=Detail error {{ JSON.stringify($json.error) }} \nCek apakah service_otomasi.py sedang berjalan.",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1136,
+        0
+      ],
+      "id": "ab8891fb-eaa3-4797-9038-1bd0e8b6df0a",
+      "name": "Send a message2",
+      "webhookId": "f9383185-d117-427e-ae6f-3016f1cfcef3",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "KZs2ShnPRYO2nZnV",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:5055/finalisasi",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "nama_file",
+              "value": "={{ $('Edit Fields').first().json.nama_file }}"
+            },
+            {
+              "name": "keputusan",
+              "value": "={{ $('Wait').first().json.Keputusan }}"
+            },
+            {
+              "name": "periode",
+              "value": "={{ $('Webhook1').first().json.body.teks_periode }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1600,
+        208
+      ],
+      "id": "90d9e172-1eff-417d-acb4-42669529d117",
+      "name": "HTTP Request1"
+    }
+  ],
+  "pinData": {
+    "Read/Write Files from Disk2": [
+      {
+        "json": {
+          "mimeType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+          "fileName": "data",
+          "fileExtension": "xlsx",
+          "fileSize": "137 kB"
+        }
+      }
+    ]
+  },
+  "connections": {
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Read/Write Files from Disk",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many messages": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read/Write Files from Disk": {
+      "main": [
+        [
+          {
+            "node": "Mark a message as read",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook1": {
+      "main": [
+        [
+          {
+            "node": "Read/Write Files from Disk1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get many messages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark a message as read": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Read/Write Files from Disk2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read/Write Files from Disk1": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message1": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read/Write Files from Disk2": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Send a message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Send a message2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "e3ea5fb4-c5d4-40a9-8cfd-5de650f769ff",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "1e09a98487172aa9c9195d3fd64d34b3a86d56f9a444f50a11e257f8a80a4366"
+  },
+  "nodeGroups": [],
+  "id": "uSeI5qdCRfL0IS7u",
+  "tags": []
+}

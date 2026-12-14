@@ -1,0 +1,8 @@
+data gangguan dan availability BI-FAST ITO dan BOS/
+├── gsabifast-app/          (khusus kode Python dan logs/audit_log.csv)
+├── incoming/               (folder sementara untuk file lampiran email)
+├── pending_review/         (folder sementara menunggu keputusan approval)
+└── archive/                (penyimpanan permanen)
+    ├── raw_input/          (arsip 2 file mentah asli dari email)
+    ├── approved/           (arsip laporan final yang sah terkirim ke mentor)
+    └── rejected/           (arsip laporan yang batal dikirim saat review)
