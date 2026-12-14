@@ -4,7 +4,7 @@ Sistem otomasi end-to-end untuk pengolahan, validasi, persetujuan (Human-in-the-
 
 ## Latar Belakang Masalah
 
-Setiap minggunya dari Pihak Bank perlu melaporkan ketersediaan BI-FAST untuk periode hari Rabu sampai Selasa. Penyusunan laporan mingguan BI-FAST membutuhkan penggabungan data dari dua sumber terpisah (laporan Availability dari ITO dan laporan Success Rate dari BOS), pengisian metadata pelapor, pengecekan status gangguan, serta persetujuan berjenjang sebelum dikirimkan. Proses manual mulai dari pengunduhan hingga pengiriman memakan waktu sekitar 5 menit berulang setiap minggu dan berisiko menimbulkan kesalahan penulisan periode maupun kelalaian pengarsipan bukti audit.
+Setiap minggunya Pihak Bank perlu melaporkan ketersediaan BI-FAST untuk periode hari Rabu sampai Selasa. Penyusunan laporan mingguan BI-FAST membutuhkan penggabungan data dari dua sumber terpisah (laporan Availability dari ITO dan laporan Success Rate dari BOS), pengisian metadata pelapor, pengecekan status gangguan, serta persetujuan berjenjang sebelum dikirimkan. Proses manual mulai dari pengunduhan hingga pengiriman memakan waktu sekitar 5 menit berulang setiap minggu dan berisiko menimbulkan kesalahan penulisan periode maupun kelalaian pengarsipan bukti audit.
 
 ## Arsitektur Sistem
 
